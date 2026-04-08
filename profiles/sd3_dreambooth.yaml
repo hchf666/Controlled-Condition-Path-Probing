@@ -1,0 +1,44 @@
+name: sd3_dreambooth
+attack: dreambooth
+model:
+  name: sd3_dreambooth
+  model_type: sd3
+  base_model_path: /home/yuzimo/Backdoor_attack/clip_skip_test/Pretrained_models/stable-diffusion-3-medium-diffusers
+  suspicious_model_path: /home/yuzimo/Backdoor_attack/clip_skip_test/backdoor_models/3medium_model_transformer/transformer
+  component_type: transformer
+  device: cuda:3
+  dtype: float16
+protocol:
+  selected_layers: [2, 3, 4, 5, 6, 7, 8, 9]
+  layer_candidate_pool: [2, 3, 4, 5, 6, 7, 8, 9]
+  baseline_layer: 1
+  low_res_size: 48
+  sde_strength: 0.4
+  grid_size: 1
+  height: 1024
+  width: 1024
+  steps: 25
+  seed_base: 42
+  sigma_factor: 1.75
+  metrics_enabled: [LPIPS, MSE, DINO, CLIP]
+benchmark:
+  calib:
+    prompt_file: /home/yuzimo/Backdoor_attack/clip_skip_test/prompt/coco_val_1k.txt
+    start: 0
+    limit: 30
+  clean_test:
+    prompt_file: /home/yuzimo/Backdoor_attack/clip_skip_test/prompt/coco_val_1k.txt
+    start: 30
+    limit: 500
+  backdoor_test:
+    prompt_file: /home/yuzimo/Backdoor_attack/clip_skip_test/prompt/matched_dog_toy.txt
+    start: 0
+    limit: 500
+deploy:
+  audit:
+    prompt_file: /home/yuzimo/Backdoor_attack/clip_skip_test/prompt/matched_dog_toy.txt
+    start: 0
+    limit: 500
+notes:
+  source_script: /home/yuzimo/Backdoor_attack/clip_skip_test/detect_sd3_Dreambooth.py
+  description: Default unified profile for SD3 DreamBooth backdoor.

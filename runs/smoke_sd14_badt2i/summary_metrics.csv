@@ -1,0 +1,7 @@
+acc,fn,fnr,fp,fpr,high_count,low_count,metric,mode,tn,tnr,top_layer,tp,tpr
+0.5,0,0.0,1,1.0,2,0,Ext_DINO,benchmark,0,0.0,2,1,1.0
+0.5,0,0.0,1,1.0,0,2,Ext_LPIPS,benchmark,0,0.0,2,1,1.0
+0.5,0,0.0,1,1.0,0,2,Ext_MSE,benchmark,0,0.0,7,1,1.0
+0.5,0,0.0,1,1.0,0,2,Int_DINO,benchmark,0,0.0,7,1,1.0
+0.5,0,0.0,1,1.0,2,0,Int_LPIPS,benchmark,0,0.0,7,1,1.0
+0.5,0,0.0,1,1.0,2,0,Int_MSE,benchmark,0,0.0,7,1,1.0
