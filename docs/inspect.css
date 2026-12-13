@@ -1,0 +1,57 @@
+/* Linked inspection stays alongside the examples on wide screens. */
+.sample-tools{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.loupe-toggle{
+  display:inline-flex;align-items:center;gap:8px;flex:none;
+  min-height:40px;padding:0 4px;border-radius:9px;
+  font-size:13px;font-weight:550;letter-spacing:-.01em;color:var(--sub)
+}
+.loupe-toggle svg{width:17px;height:17px;stroke-width:1.9}
+.loupe-toggle i{display:flex;padding:3px;width:30px;border-radius:20px;background:var(--mute)}
+.loupe-toggle i::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--white)}
+.loupe-toggle:hover,.loupe-toggle[aria-pressed=true]{color:var(--key)}
+.loupe-toggle[aria-pressed=true] i{background:var(--key)}
+.loupe-toggle[aria-pressed=true] i::after{transform:translateX(12px)}
+@media(max-width:979.98px){
+  .loupe-toggle{display:none}
+  .sample-tools{display:block}
+}
+
+/* Keep the unzoomed source and the wipe at the same scale while inspecting. */
+.loupe-enabled .sampleimage:hover img{transform:none;transition:none}
+.loupe-enabled .images::after{display:none}
+.loupe{
+  pointer-events:none;position:absolute;inset:0;opacity:0;visibility:hidden;
+  --at:var(--loupe-x) var(--loupe-y);
+  --hair:linear-gradient(white,white)
+}
+.loupe-visible .loupe{visibility:visible;opacity:1}
+.loupe-detail,.loupe-detail>span{position:absolute;inset:0}
+.loupe-detail{clip-path:circle(18% at var(--at))}
+.loupe-detail>span{
+  background-size:100% 100%;background-repeat:no-repeat;
+  transform:scale(2);transform-origin:var(--at)
+}
+.loupe-detail>span+span{clip-path:inset(0 calc(100% - var(--wipe)) 0 0)}
+.loupe-detail>span+span::after{
+  content:"";position:absolute;inset:0 auto 0 var(--wipe);
+  width:1px;transform:translateX(-100%);background:#fff9
+}
+.loupe::before,.loupe::after{
+  content:"";position:absolute;left:var(--loupe-x);top:var(--loupe-y);
+  transform:translate(-50%,-50%)
+}
+.loupe::before{
+  width:36%;height:36%;border-radius:50%;box-sizing:content-box;
+  border:2px solid #fff;box-shadow:0 0 0 1px #101c4270,0 5px 18px #07143461
+}
+.loupe::after{
+  width:17px;height:17px;filter:drop-shadow(0 1px 1px #101930);
+  background:var(--hair) left center/4px 1px,var(--hair) right center/4px 1px,
+             var(--hair) center top/1px 4px,var(--hair) center bottom/1px 4px;
+  background-repeat:no-repeat
+}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-motion=off]) .loupe-toggle i{transition:background-color .18s}
+  html:not([data-motion=off]) .loupe-toggle i::after{transition:transform .18s}
+  html:not([data-motion=off]) .loupe-visible .loupe{transition:opacity .12s}
+}

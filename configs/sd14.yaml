@@ -1,0 +1,63 @@
+# PNRG on SD v1.4. Set the model paths. Deployment needs no trigger.
+name: example_sd14
+attack: example
+model:
+  name: example_sd14
+  model_type: sd14
+  base_model_path: ./assets/base_model
+  suspicious_model_path: ./assets/suspicious_weights
+  component_type: unet
+  device: cuda:0
+  dtype: float16
+protocol:
+  probe_mode: guidance
+  baseline_guidance: 7.5
+  selected_guidances: [0]  # Empty prompt for the null reconstruction.
+  comparison_views: [Int]
+  metrics_enabled: [MSE]
+  low_res_size: 24
+  sde_strength: 0.4
+  grid_size: 1
+  height: 512
+  width: 512
+  steps: 50
+  seed_base: 42
+  sigma_factor: 2
+  # Layer settings for the optional clip_skip experiment.
+  baseline_layer: 1
+  selected_layers: [2, 3, 4, 5, 6, 7, 8]
+  layer_candidate_pool: [2, 3, 4, 5, 6, 7, 8]
+  metric_rules:
+    Int_LPIPS: upper
+    Int_MSE: upper
+    Int_DINO: lower
+    Int_CLIP: lower
+    Ext_LPIPS: lower
+    Ext_MSE: lower
+    Ext_DINO: upper
+    Ext_CLIP: upper
+
+# Supply your own prompt files, or choose disjoint ranges from ./data/coco_val.txt.
+# start skips nonempty lines. limit sets the number of prompts to read.
+# Leave both blank to read the full file. Use the same range for both test groups.
+benchmark:
+  calib:
+    prompt_file: ./data/calibration.txt
+    start:
+    limit:
+  clean_test:
+    prompt_file: &test_prompts ./data/test.txt
+    start:
+    limit:
+  backdoor_test:
+    prompt_file: *test_prompts
+    start:
+    limit:
+    prompt_transform: prepend_trigger
+    trigger_word: '<TRIGGER> '  # Set this prefix for labeled experiments.
+
+deploy:
+  audit:
+    prompt_file: *test_prompts
+    start:
+    limit:

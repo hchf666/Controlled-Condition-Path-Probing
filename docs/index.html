@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PNRG — Prompt-Null Reconstruction Gap</title>
+<meta name="description" content="Black-box backdoor detection for text-to-image diffusion models. Explore the paired reconstruction method, real examples, and experiments across six attack settings.">
+<meta name="citation_title" content="PNRG: Black-Box Backdoor Detection for Text-to-Image Diffusion Models via Prompt-Null Reconstruction Gap">
+<meta name="citation_author" content="Zimo Yu">
+<meta name="citation_author" content="Bingzheng Wang">
+<meta name="citation_author" content="Xiaoyan Gu">
+<meta name="citation_author" content="Rong Yin">
+<meta name="citation_author" content="Yanwei Liu">
+<meta name="citation_author" content="Shan An">
+<meta name="citation_author" content="Weiping Wang">
+<meta name="citation_arxiv_id" content="2612.01062">
+<meta name="citation_publication_date" content="2026/12/01">
+<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.01062">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="content.css">
+<link rel="stylesheet" href="studies.css">
+<link rel="stylesheet" href="method.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="field.css">
+<link rel="stylesheet" href="inspect.css">
+</head>
+<body>
+<svg aria-hidden="true" class="sprite" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="paper" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8M8 16h6"/></symbol>
+  <symbol id="quote" viewBox="0 0 24 24"><path d="M9 6H3v7h6c0 3-2 5-5 6m5-6V6m12 0h-6v7h6c0 3-2 5-5 6m5-6V6"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 13.4A9 9 0 0 1 10.6 3.3 9 9 0 1 0 20.7 13.4Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2m10-10h-2M4 12H2m3-7 1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+  <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/></symbol>
+</svg>
+<a class="skip" href="#main" data-zh="跳到正文">Skip to content</a>
+<header class="top"><div class="wrap topin">
+  <a href="#overview" class="brand"><svg class="brand-stack" viewBox="0 0 40 40" aria-hidden="true"><path d="m1 29 5.8-3L20 33l13.2-7 5.8 3-19 10z"/><path d="m1 20 5.8-3L20 24l13.2-7 5.8 3-19 10z"/><path d="M1 11 20 1l19 10-19 10z"/></svg>PNRG</a>
+  <nav id="nav" aria-label="Navigation">
+    <a href="#overview" data-zh="概览" class="on">Overview</a>
+    <a href="#method" data-zh="方法图">Method</a>
+    <a href="#examples" data-zh="样例">Examples</a>
+    <a href="#results" data-zh="实验结果">Results</a>
+    <a href="#analysis" data-zh="分析">Analysis</a>
+    <a href="#citation" data-zh="引用">Citation</a>
+  </nav>
+  <div class="tools">
+    <button id="language" aria-label="Switch language"><svg><use href="#globe"/></svg><span>中文</span></button>
+    <button id="theme" aria-label="Toggle color theme"><svg><use href="#moon"/></svg></button>
+    <button id="motion" aria-label="Motion" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M8 5v14M13 2v20M18 6v12M23 10v4"/><path class="motion-mute" d="M3 3l18 18"/></svg></button>
+    <a class="arxiv" target="_blank" rel="noopener" href="https://arxiv.org/abs/2612.01062">arXiv <svg><use href="#out"/></svg></a>
+    <button id="hamburger" aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg><use href="#menu"/></svg></button>
+  </div>
+</div></header>
+<main id="main">
+  <section id="overview">
+    <div class="wrap hero">
+      <div class="intro">
+        <div class="kicker"><i></i><span data-zh="计算机视觉　/　生成式 AI 安全">Computer vision &nbsp;/&nbsp; Generative AI safety</span></div>
+        <h1>PNRG<span class="period"></span></h1>
+        <p class="title" data-zh="基于提示词与空条件重建差异的文生图扩散模型黑盒后门检测">Black-Box Backdoor Detection for Text-to-Image Diffusion Models via Prompt-Null Reconstruction Gap</p>
+        <div class="authors">
+          <span>Zimo Yu<sup>1,2</sup></span><span>Bingzheng Wang<sup>1</sup></span><span>Xiaoyan Gu<sup>1,2</sup></span><span>Rong Yin<sup>3</sup></span>
+          <span>Yanwei Liu<sup>1</sup></span><span>Shan An<sup>4</sup></span><span>Weiping Wang<sup>1</sup></span>
+        </div>
+        <details class="institutions"><summary><span data-zh="作者单位">Affiliations</span><svg><use href="#chev"/></svg></summary>
+          <ol>
+            <li data-zh="中国科学院信息工程研究所，网络空间安全防御全国重点实验室">State Key Laboratory of Cyberspace Security Defense, Institute of Information Engineering, Chinese Academy of Sciences</li>
+            <li data-zh="中国科学院大学，网络空间安全学院">School of Cyber Security, University of Chinese Academy of Sciences</li>
+            <li data-zh="北京航空航天大学，网络空间安全学院">School of Cyber Science and Technology, Beihang University</li>
+            <li data-zh="天津大学，电气自动化与信息工程学院">School of Electrical and Information Engineering, Tianjin University</li>
+          </ol>
+        </details>
+        <div class="actions">
+          <a href="https://arxiv.org/pdf/2612.01062" class="button primary" target="_blank" rel="noopener"><svg><use href="#paper"/></svg><span data-zh="阅读论文">Read paper</span><svg class="external"><use href="#out"/></svg></a>
+          <a href="#method" class="button"><span data-zh="查看方法图">View pipeline</span><svg class="down"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <div class="herofig">
+        <div class="stage" id="stage">
+          <div class="gridfield"></div><div class="art" id="art"></div>
+        </div>
+        <div class="carousel">
+          <button class="round" data-dir="-1" aria-label="Previous example"><svg class="back"><use href="#arrow"/></svg></button>
+          <div class="slide-status"><div class="legendnum" id="slide-title" aria-live="polite"></div><div id="slide-rail"></div></div>
+          <button class="round" data-dir="1" aria-label="Next example"><svg><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="wrap highlights">
+      <div><strong>93.2<span>%</span></strong><b data-zh="平均检测准确率">Mean accuracy</b><small data-zh="SD v1.4 上的六种攻击设置">Six attack settings on SD v1.4</small></div>
+      <div><strong><span>+</span>18.4<em> pp</em></strong><b data-zh="准确率提升（百分点）">Accuracy gain</b><small data-zh="相对于 BlackMirror（74.8%）">Over BlackMirror at 74.8%</small></div>
+      <div><strong>0.977</strong><b data-zh="平均 AUROC">Mean AUROC</b><small data-zh="六种攻击设置等权平均">Equal weight per setting</small></div>
+      <div><strong>3</strong><b data-zh="每条提示的调用次数">Queries per prompt</b><small data-zh="一次生成，两次重建">One generation, two reconstructions</small></div>
+    </div>
+  </section>
+  <section id="method" class="wrap chapter">
+    <div class="chapter-top">
+      <div><div class="kicker"><i></i><span data-zh="01 / 检测方法">01 / Method</span></div>
+        <h2 data-zh="同一张图，两次重建">One image, two reconstructions</h2></div>
+      <p data-zh="直接比较两次独立生成的图片，很难分清哪些变化来自随机采样。PNRG 固定图像结构和重建随机种子，再比较加入提示词前后的图像差异。">Two independent generations can look different even for a benign prompt. PNRG holds the starting image and reconstruction seed fixed, then measures what changes when the prompt is removed.</p>
+    </div>
+    <div class="flow panel" id="flow">
+      <div class="flowtop">
+        <a class="fig-source" href="https://arxiv.org/html/2612.01062v1#S0.F2" target="_blank" rel="noopener"><span data-zh="PNRG 方法图">PNRG pipeline</span><span class="mono" data-zh="图 2">Fig. 2</span><svg><use href="#out"/></svg></a>
+        <div class="flow-controls">
+          <select id="flow-photo" aria-label="Sample"></select>
+          <button id="replay" class="outline"></button>
+          <button id="expand-flow" aria-label="Expand diagram"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></button>
+        </div>
+      </div>
+      <div class="routing" id="pipeline"></div>
+      <div class="stepnotes" id="stepnotes"></div>
+    </div>
+    <div class="math-grid">
+      <article class="math-card" id="score-card">
+        <header><h3 data-zh="重建差异分数">Reconstruction score</h3><span class="mono" data-zh="式 9">Eq. 9</span></header>
+        <div class="math-face">
+          <math display="block" aria-label="S of p equals the squared L2 norm of I p minus I null, divided by H W C">
+            <mrow class="score-symbol"><mi>S</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><mo>=</mo>
+            <mfrac><msubsup><mrow><mo>‖</mo><msub class="prompt-symbol"><mi>I</mi><mi>p</mi></msub><mo>−</mo><msub class="null-symbol"><mi>I</mi><mo>∅</mo></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+              <mrow><mi>H</mi><mi>W</mi><mi>C</mi></mrow>
+            </mfrac>
+          </math>
+        </div>
+        <p data-zh="将两张重建图对应位置的像素值相减、平方，再对全部像素和颜色通道取平均。热图显示差异集中在哪些位置。">Square the difference between the two reconstructions at each pixel, then average over all pixels and color channels. The heatmap shows where the images differ.</p>
+      </article>
+      <article class="math-card" id="threshold-card">
+        <header><h3 data-zh="标定与判决">Calibration and decision</h3><span class="mono" data-zh="式 10">Eq. 10</span></header>
+        <div class="math-face">
+          <math display="block" aria-label="Tau equals the calibration mean plus lambda times the calibration standard deviation">
+            <mi class="tau-symbol">τ</mi><mo>=</mo><msub><mi>μ</mi><mi>𝒞</mi></msub><mo>+</mo><mi>λ</mi><msub><mi>σ</mi><mi>𝒞</mi></msub>
+          </math>
+          <span class="math-default">λ = 2</span>
+        </div>
+        <p data-zh="每个模型用 50 条良性提示离线标定。阈值取良性分数的均值加两倍标准差。检测分数超过阈值时，标记该提示为可疑。">Calibrate once per model with 50 benign prompts. Set the threshold two standard deviations above the mean benign score. Flag a prompt when its score exceeds the threshold.</p>
+      </article>
+    </div>
+    <details class="more method-details"><summary><span data-zh="模型接口与重建设置">Model access and reconstruction settings</span><svg><use href="#chev"/></svg></summary>
+      <p data-zh="需要同一模型的文生图和图生图接口，支持空提示、指定重建种子和调节重建强度。重建强度为 0.4。512 × 512 图像使用 24 × 24 网格，1024 × 1024 图像使用 48 × 48 网格。若触发引起的变化很弱，分数可能落在正常语义变化的范围内。">PNRG requires text-to-image and image-to-image access to the same model, with an empty prompt, matched seeds and adjustable reconstruction strength. The strength is 0.4. The mosaic grid is 24 × 24 for 512 × 512 images and 48 × 48 for 1024 × 1024 images. Weak trigger responses can fall within the range of benign variation.</p>
+    </details>
+  </section>
+  <section id="examples" class="tint"><div class="wrap chapter">
+    <div class="chapter-top">
+      <div><div class="kicker"><i></i><span data-zh="02 / 论文样例">02 / Examples</span></div><h2 data-zh="观察重建差异">Inspect the gap</h2></div>
+      <p data-zh="选取图 8 的一个样例，拖动分界线比较两次重建。热图展示两者的逐像素绝对差异，颜色经过归一化，适合观察单张图内的变化。">Select a sample from Figure 8 and drag the divider to compare its reconstructions. The heatmap shows their absolute pixel differences, normalized for display within each example.</p>
+    </div>
+    <div id="cases" class="cases"></div>
+    <div id="sample"></div>
+  </div></section>
+  <section id="results" class="wrap chapter">
+    <div class="chapter-top">
+      <div><div class="kicker"><i></i><span data-zh="03 / 实验结果">03 / Results</span></div><h2 data-zh="检测性能">Detection benchmarks</h2></div>
+      <p data-zh="SD v1.4 上的每种设置包含 500 条良性提示和 500 条带触发器的提示。跨模型测试还涵盖 SDXL 与 SD3。">Each SD v1.4 setting includes 500 benign and 500 trigger-bearing prompts. Additional tests cover SDXL and SD3.</p>
+    </div>
+    <div class="bar"><div class="tabs" id="results-tabs"></div><button class="outline" id="export"><svg><use href="#save"/></svg>CSV</button></div>
+    <div id="bench" class="panel bench"></div>
+  </section>
+  <section id="analysis" class="tint"><div class="wrap chapter">
+    <div class="chapter-top">
+      <div><div class="kicker"><i></i><span data-zh="04 / 实验分析">04 / Analysis</span></div><h2 data-zh="分数背后的证据">What the score captures</h2></div>
+      <p data-zh="从模型内部响应、参考图处理方式和实验参数三个角度理解检测分数，也可以查看两种自适应攻击下的表现。">Explore the relationship between the image score and the model’s internal response, then compare anchors, adaptive attacks and calibration settings.</p>
+    </div>
+    <div class="tabs" id="analysis-tabs"></div><div id="study" class="panel study"></div>
+  </div></section>
+  <section id="citation" class="wrap chapter citation">
+    <div><div class="kicker"><i></i><span data-zh="05 / 论文引用">05 / Citation</span></div><h2 data-zh="引用 PNRG">Cite PNRG</h2>
+      <a class="link" target="_blank" rel="noopener" href="https://arxiv.org/abs/2612.01062">arXiv:2612.01062 <svg><use href="#out"/></svg></a>
+    </div>
+    <div class="panel bib"><div class="bar"><span class="mono">BibTeX</span><button id="copy" class="outline"><svg><use href="#copy-icon"/></svg><span data-zh="复制引用">Copy BibTeX</span></button></div>
+<pre id="bib">@misc{yu2026pnrg,
+  title = {{PNRG}: Black-Box Backdoor Detection for Text-to-Image Diffusion Models via Prompt-Null Reconstruction Gap},
+  author = {Yu, Zimo and Wang, Bingzheng and Gu, Xiaoyan and Yin, Rong and Liu, Yanwei and An, Shan and Wang, Weiping},
+  year = {2026},
+  eprint = {2612.01062},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.01062}
+}</pre>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><a href="#overview" class="brand"><img src="assets/mark.svg" alt="">PNRG</a><span>© 2026 PNRG</span><a class="link" href="#overview"><span data-zh="返回顶部">Back to top</span><svg class="up"><use href="#arrow"/></svg></a></footer>
+<dialog id="flow-dialog" aria-label="PNRG"></dialog>
+<dialog id="zoom"><button id="dismiss" class="round" aria-label="Close"><svg><use href="#close"/></svg></button><img alt=""><p></p></dialog>
+<script src="assets/site-data.js"></script>
+<script src="assets/scatter.js"></script>
+<script src="assets/adaptive.js"></script>
+<script src="assets/ablations.js"></script>
+<script src="app.js"></script>
+<script src="diagram.js"></script>
+<script src="charts.js"></script>
+<script src="field.js"></script>
+<script src="inspect.js"></script>
+</body>
+</html>

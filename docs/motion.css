@@ -1,0 +1,99 @@
+
+/* The trajectory follows the same stages as the diagram. */
+.brand-stack{width:32px;height:32px;fill:var(--key);stroke:none;overflow:visible}
+@media(min-width:971px){
+ nav{position:relative}
+ nav:before{content:'';position:absolute;left:-9px;top:50%;width:calc(var(--nav-w,0px) + 18px);height:32px;transform:translate3d(var(--nav-x,0px),-50%,0);transition:transform .44s cubic-bezier(.2,.85,.22,1),width .36s ease-out;border-radius:9px;background:var(--bluebg);pointer-events:none}
+ nav .on:before{display:none}
+}
+.slide-status{position:relative}
+#slide-rail{display:flex;position:absolute;left:0;right:0;top:100%;align-items:center}
+#slide-rail button{flex:1;min-width:0;height:22px;display:flex;align-items:center;padding:0 2px;transition:flex-grow .4s cubic-bezier(.2,.78,.25,1)}
+#slide-rail button[aria-pressed=true]{flex:1.65}
+#slide-rail button:before{content:'';height:3px;width:100%;border-radius:4px;background:var(--dot);opacity:.54;transition:background-color .23s,opacity .23s}
+#slide-rail button:hover:before{opacity:1;background:var(--key)}
+#slide-rail button[aria-pressed=true]:before{background:linear-gradient(90deg,#564eff,#28a8ff);opacity:1;box-shadow:0 0 7px #318bff65}
+.dissolve{display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);position:absolute;inset:4px;overflow:hidden;border-radius:7px}
+.dissolve i{background:linear-gradient(143deg,var(--glint),var(--white));animation:tile-out .34s var(--tick) cubic-bezier(.18,.64,.2,1) forwards}
+@keyframes tile-out{to{opacity:0;transform:scale(.45) translateY(-20%)}}
+html[data-motion="off"] .dissolve{display:none}
+.stage,.stage button{touch-action:pan-y pinch-zoom}
+.brand-stack path{transform-origin:center;transition:transform .38s cubic-bezier(.2,.75,.2,1),fill .25s}
+.brand-stack path:first-child{fill:#6652ff}
+.brand-stack path:last-child{fill:#2980ff}
+.brand:hover .brand-stack path:first-child{transform:translateY(4px)}
+.brand:hover .brand-stack path:last-child{transform:translateY(-4px)}
+.tools #motion{color:var(--key);justify-content:center}
+#motion svg{width:19px;height:20px;overflow:visible;stroke-width:2.3}
+#motion path{transform-origin:center}
+#motion[aria-pressed="true"] .motion-mute{display:none}
+#motion[aria-pressed="false"]{color:var(--mute)}
+#motion[aria-pressed="false"] path:first-child{opacity:.54}
+@media(max-width:970px){.brand-stack{width:28px;height:28px}}
+@media(max-width:480px){.brand-stack{width:25px;height:25px}.tools{gap:12px}}
+@media(max-width:370px){.tools{gap:9px}.arxiv{padding-inline:9px}.brand{font-size:18px}}
+@media(max-width:335px){.tools{gap:7px}.brand-stack{width:21px;height:21px}.tools svg{width:16px}}
+@media(prefers-reduced-motion:reduce){.tools #motion{display:none}}
+html[data-motion="off"]{scroll-behavior:auto}
+html[data-motion="off"] *,html[data-motion="off"] *:before,html[data-motion="off"] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html[data-motion="off"] .signal-field canvas,html[data-motion="off"] .plane span:after,html[data-motion="off"] .map-light,html[data-motion="off"] .node-sweep{display:none}
+html[data-motion="off"] .map-node:hover>rect:first-child{filter:none}
+.node-sweep,.trace-rays{opacity:0}
+.flow:not(.running):not(.holding) .map-light{display:none}
+.flow.holding .method-graphic *,.flow.holding .stepnotes button:after{animation-play-state:paused!important}
+.period{box-shadow:0 0 .24em #396dff63}
+@media(prefers-reduced-motion:no-preference){
+ .top:after{content:"";position:absolute;left:0;bottom:-1px;width:100%;height:2px;background:linear-gradient(90deg,#2e56fa 20%,#718eff 73%,#49d7ec 98%,white);transform:scaleX(0);transform-origin:left center;box-shadow:0 0 7px #567dff88}
+ @supports(animation-timeline:scroll()){
+   .top:after{animation:fill-line linear both;animation-timeline:scroll(root)}
+ }
+ .art:before,.art:after{content:"";pointer-events:none;position:absolute;inset:-10% -5%;z-index:-1}
+ .art:before{background:radial-gradient(ellipse 39% 46% at 36% 51%,#0673ff43,transparent),radial-gradient(ellipse 40% 41% at 68% 55%,#9151f538,transparent),radial-gradient(ellipse 28% 33% at 62% 31%,#60dcf949,transparent);animation:aurora 8s ease-in-out infinite alternate}
+ .art:after{background:radial-gradient(circle 150px at var(--focus-x,50%) var(--focus-y,50%),#7babff77,transparent);opacity:0;transition:opacity .6s}
+ .art:hover:after{opacity:1}
+ .art .l0{--offset:.4s;--glint:#267aff}
+ .art .l1{--offset:1.15s;--glint:#12cae0}
+ .art .l2{--offset:1.9s;--glint:#9f63ff}
+ .plane span{overflow:hidden}
+ .plane span:after{position:absolute;content:"";inset:-8%;background:linear-gradient(100deg,transparent 31%,#ebffff44 47%,#f6ffffa6 49%,transparent 53%);animation:glint-sweep 7s var(--offset) cubic-bezier(.3,0,.24,1) infinite both;mix-blend-mode:screen}
+ .plane:before{content:"";position:absolute;inset:-2px;z-index:-1;border:2px solid var(--glint);border-radius:inherit;box-shadow:0 0 22px var(--glint);opacity:0;animation:edge-light 7s var(--offset) ease-out infinite}
+ .layer{animation:sway 6s ease-in-out infinite alternate;animation-delay:calc(-3 * var(--offset))}
+ .art:is(:hover,:focus-within) .layer{animation-play-state:paused}
+ .plane:hover:before,.plane:focus-visible:before{animation:none;opacity:.7}
+ .plane:hover span:after{animation:none;display:none}
+ .trace-rays{opacity:1;stroke:#3165ff;stroke-width:1.65;filter:drop-shadow(0 0 3px #247cff)}
+ .trace-rays path{stroke-dasharray:7 133;animation:path-trace 4.3s linear infinite}
+ .trace-rays path:nth-child(2){animation-delay:-2.3s}
+ .tag i{animation:tag-pulse 3s ease-out infinite}
+ .tg1 i{animation-delay:.7s}.tg2 i{animation-delay:1.4s}
+ .button.primary{position:relative;isolation:isolate;overflow:hidden;transition:box-shadow .3s,transform .25s}
+ .button.primary:hover{box-shadow:0 4px 22px #174fff4d,0 0 0 3px #3652ff12}
+ .button.primary:after{content:"";position:absolute;pointer-events:none;inset:0;transform:translateX(-115%);background:linear-gradient(115deg,transparent 30%,#fff6 51%,transparent 71%)}
+ .button.primary:hover:after{transform:translateX(110%);transition:transform .65s ease-out}
+ .flow:is(.running,.holding) .stepnotes button[aria-pressed=true]:after{transform-origin:left;animation:fill-line 2.2s linear both}
+ .flow:is(.running,.holding) .map-node.lit .node-sweep{stroke:#fff;stroke-width:2px;filter:drop-shadow(0 0 5px var(--hue)) drop-shadow(0 0 2px white);animation:scan-image 1.45s .3s ease-in-out both}
+ .flow:is(.running,.holding) .map-arrows.lit .map-light{animation:pulse-wire var(--travel-time) var(--depart) linear both}
+ .flow:is(.running,.holding) .kind-reference.lit .node-sweep{animation-duration:.64s;animation-delay:.58s}
+ .flow:is(.running,.holding) .kind-anchor.lit .node-sweep{animation-duration:.72s;animation-delay:1.38s}
+ .flow:is(.running,.holding) :is(.kind-candidate,.kind-null).lit .node-sweep{animation-duration:.89s;animation-delay:1.23s}
+ .flow:is(.running,.holding) .kind-gap.lit .node-sweep{animation-duration:.65s;animation-delay:.61s}
+ .flow:is(.running,.holding) .map-node.lit .gate{animation:decision-lit 1s 1.08s ease both}
+ .math-face{transition:box-shadow .35s}
+ .math-card:hover .math-face{box-shadow:inset 0 0 26px color-mix(in srgb,var(--tint) 8%,transparent)}
+ .math-face math{transition:transform .35s ease}
+ .math-card:hover math{transform:scale(1.035)}
+ .sampleimage img{transition:transform .45s cubic-bezier(.2,.7,.25,1)}.sampleimage:hover img{transform:scale(1.045)}
+ .heat-value{transition:transform .16s}.heat-value:hover{transform:translateY(-3px)}
+ .timed i{transform-origin:left;animation:fill-line .55s ease-out both}
+ #flow-dialog[open],#zoom[open]{animation:screen-open .24s cubic-bezier(.3,.7,.2,1) both}
+}
+@keyframes screen-open{from{opacity:0;transform:scale(.97)}}
+@keyframes aurora{from{transform:translate(-3%,0) scale(.99)}to{transform:translate(2%,-2%) scale(1.16)}}
+@keyframes glint-sweep{0%{transform:translateX(-74%);opacity:0}4%{opacity:.8}17%,100%{transform:translateX(78%);opacity:0}}
+@keyframes edge-light{0%,20%,100%{opacity:0}8%{opacity:.46}}
+@keyframes path-trace{from{stroke-dashoffset:8}to{stroke-dashoffset:-132}}
+@keyframes sway{from{translate:0 -.7%}to{translate:0 .8%}}
+@keyframes tag-pulse{0%{box-shadow:0 0 0 1px #3963ff42,0 0 6px var(--key)}65%,100%{box-shadow:0 0 0 8px #3963ff00}}
+@keyframes fill-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes scan-image{0%{opacity:0;transform:translateY(0)}18%,85%{opacity:1}100%{opacity:0;transform:translateY(var(--travel))}}
+@keyframes decision-lit{30%{filter:drop-shadow(0 0 13px #28dbaa81)}}

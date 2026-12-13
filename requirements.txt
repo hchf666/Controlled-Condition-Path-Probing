@@ -1,0 +1,17 @@
+# Runtime dependencies; use the exact environment of the run being reproduced.
+# Install an appropriate matching PyTorch/torchvision CUDA build.
+torch
+torchvision
+lpips
+numpy
+Pillow
+PyYAML
+diffusers
+transformers
+accelerate
+safetensors
+tqdm
+sentencepiece
+protobuf
+matplotlib
+seaborn

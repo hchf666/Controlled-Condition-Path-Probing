@@ -1,0 +1,1 @@
+"""Core implementation of PNRG."""
